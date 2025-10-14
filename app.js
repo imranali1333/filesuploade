@@ -247,13 +247,15 @@ class Application {
   }
 }
 
-// Create and start the application
+// Create application instance
 const app = new Application();
 
-// Start the application
-app.start().catch((error) => {
-  console.error('Failed to start application:', error);
-  process.exit(1);
-});
+// Only start the HTTP server when executed directly, not when imported (e.g., serverless)
+if (require.main === module) {
+  app.start().catch((error) => {
+    console.error('Failed to start application:', error);
+    process.exit(1);
+  });
+}
 
 module.exports = app;
