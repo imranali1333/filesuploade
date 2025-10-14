@@ -16,7 +16,9 @@ class Config {
       nodeEnv: process.env.NODE_ENV || 'development',
       isDevelopment: process.env.NODE_ENV === 'development',
       isProduction: process.env.NODE_ENV === 'production',
-      isTest: process.env.NODE_ENV === 'test'
+      isTest: process.env.NODE_ENV === 'test',
+      // Detect Vercel/serverless environment
+      isServerless: !!process.env.VERCEL
     };
   }
 
@@ -38,7 +40,8 @@ class Config {
   // Upload Configuration
   get upload() {
     return {
-      uploadDir: process.env.UPLOAD_DIR || './uploads',
+      // Use ephemeral, writable directory on Vercel
+      uploadDir: process.env.UPLOAD_DIR || (this.server.isServerless ? '/tmp/uploads' : './uploads'),
       chunkSizeLimit: parseInt(process.env.CHUNK_SIZE_LIMIT) || 50 * 1024 * 1024, // 50MB
       totalSizeLimit: parseInt(process.env.TOTAL_SIZE_LIMIT) || 5 * 1024 * 1024 * 1024, // 5GB
       fileExpiryHours: parseInt(process.env.FILE_EXPIRY_HOURS) || 24,
@@ -92,9 +95,10 @@ class Config {
       level: process.env.LOG_LEVEL || 'info',
       fileMaxSize: process.env.LOG_FILE_MAX_SIZE || '20m',
       fileMaxFiles: process.env.LOG_FILE_MAX_FILES || '14d',
-      directory: process.env.LOG_DIRECTORY || './logs',
-      enableConsole: this.server.isDevelopment,
-      enableFile: this.server.isProduction
+      // Use /tmp on Vercel and disable file logging in serverless
+      directory: process.env.LOG_DIRECTORY || (this.server.isServerless ? '/tmp/logs' : './logs'),
+      enableConsole: this.server.isDevelopment || this.server.isServerless,
+      enableFile: this.server.isProduction && !this.server.isServerless
     };
   }
 

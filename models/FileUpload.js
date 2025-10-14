@@ -164,7 +164,7 @@ fileUploadSchema.virtual('uploadDuration').get(function() {
 });
 
 // Indexes
-fileUploadSchema.index({ fileId: 1 }, { unique: true });
+// Note: `fileId` already has `unique: true` at the field level to avoid duplicate index warnings
 fileUploadSchema.index({ status: 1 });
 fileUploadSchema.index({ createdAt: -1 });
 fileUploadSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
